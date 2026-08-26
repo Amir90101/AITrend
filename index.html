@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Журнал записи</title>
+<style>
+  :root{
+    --paper:#F4F0E6;
+    --paper-dark:#E8E1D0;
+    --ink:#2B2A28;
+    --ink-soft:#5B5850;
+    --stamp-red:#B23A2F;
+    --stamp-red-dark:#8C2C23;
+    --sage:#4F6B54;
+    --sage-dark:#3B5240;
+    --line:#D8CFB8;
+    --gold:#B8862E;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Courier New', 'Courier', monospace;
+    background:var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+    padding:24px 16px 80px;
+  }
+  .wrap{max-width:720px;margin:0 auto;}
+
+  header{
+    text-align:center;
+    margin-bottom:28px;
+    position:relative;
+  }
+  .eyebrow{
+    letter-spacing:.25em;
+    font-size:11px;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  h1{
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size:32px;
+    font-weight:700;
+    margin:0 0 6px;
+    letter-spacing:.01em;
+  }
+  .sub{color:var(--ink-soft);font-size:13px;}
+
+  .tabs{
+    display:flex;
+    justify-content:center;
+    gap:0;
+    margin:22px 0 26px;
+    border:1px solid var(--ink);
+  }
+  .tab{
+    flex:1;
+    text-align:center;
+    padding:10px 8px;
+    cursor:pointer;
+    font-size:13px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    background:transparent;
+    border:none;
+    font-family:inherit;
+    color:var(--ink);
+    border-right:1px solid var(--ink);
+  }
+  .tab:last-child{border-right:none;}
+  .tab.active{background:var(--ink);color:var(--paper);}
+
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    padding:18px;
+    margin-bottom:16px;
+  }
+
+  label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin-bottom:5px;}
+  input[type=text], input[type=tel], input[type=password], input[type=time], textarea{
+    width:100%;
+    font-family:inherit;
+    font-size:14px;
+    padding:9px 10px;
+    border:1px solid var(--ink);
+    background:#fff;
+    color:var(--ink);
+    margin-bottom:12px;
+  }
+  select{
+    width:100%;
+    font-family:inherit;
+    font-size:14px;
+    padding:9px 10px;
+    border:1px solid var(--ink);
+    background:#fff;
+    color:var(--ink);
+    margin-bottom:12px;
+  }
+  textarea{resize:vertical;min-height:50px;}
+  input::placeholder, textarea::placeholder{color:#aaa;}
+
+  button.btn{
+    font-family:inherit;
+    cursor:pointer;
+    border:1px solid var(--ink);
+    background:var(--ink);
+    color:var(--paper);
+    padding:9px 16px;
+    font-size:13px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+  }
+  button.btn:hover{opacity:.85;}
+  button.btn.outline{background:transparent;color:var(--ink);}
+  button.btn.danger{background:var(--stamp-red);border-color:var(--stamp-red-dark);}
+  button.btn.small{padding:6px 10px;font-size:11px;}
+  button.btn:disabled{opacity:.4;cursor:not-allowed;}
+
+  .worker-name-bar{
+    display:flex;
+    gap:10px;
+    align-items:flex-end;
+    margin-bottom:20px;
+  }
+  .worker-name-bar > div{flex:1;}
+  .worker-name-bar input{margin-bottom:0;}
+
+  .week-nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:16px;
+    border:1px solid var(--ink);
+    padding:10px 12px;
+    background:var(--paper-dark);
+  }
+  .week-nav button.arrow{
+    font-family:inherit;
+    cursor:pointer;
+    border:1px solid var(--ink);
+    background:var(--paper);
+    color:var(--ink);
+    padding:6px 12px;
+    font-size:14px;
+  }
+  .week-nav button.arrow:hover{background:var(--ink);color:var(--paper);}
+  .week-nav .week-label{
+    font-family:Georgia,serif;
+    font-size:15px;
+    font-weight:700;
+    text-align:center;
+    flex:1;
+  }
+  .week-nav .week-sub{
+    font-size:10px;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    display:block;
+    margin-top:2px;
+    font-weight:400;
+  }
+  .week-today-btn{
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--ink-soft);
+    background:none;
+    border:none;
+    text-decoration:underline;
+    cursor:pointer;
+    font-family:inherit;
+    padding:0;
+  }
+
+  .slot{
+    position:relative;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    border-bottom:1px dashed var(--line);
+    padding:14px 4px;
+  }
+  .slot:last-child{border-bottom:none;}
+  .slot.hidden-slot{opacity:.5;}
+  .slot .label{
+    font-size:16px;
+    font-weight:700;
+  }
+  .slot .meta{font-size:12px;color:var(--ink-soft);margin-top:3px;}
+  .status-open{color:var(--sage-dark);font-size:11px;text-transform:uppercase;letter-spacing:.08em;}
+  .status-booked{color:var(--stamp-red-dark);font-size:11px;text-transform:uppercase;letter-spacing:.08em;}
+  .status-muted{color:var(--ink-soft);font-size:11px;text-transform:uppercase;letter-spacing:.08em;}
+  .edited-mark{font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:.06em;margin-left:6px;}
+
+  .attend-btn{
+    font-family:inherit;
+    cursor:pointer;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--ink-soft);
+    padding:3px 8px;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    white-space:nowrap;
+  }
+  .attend-btn.attended{
+    border-color:var(--sage-dark);
+    background:var(--sage-dark);
+    color:var(--paper);
+  }
+  .attend-tag{
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--sage-dark);
+    font-weight:700;
+  }
+
+  .stamp{
+    position:absolute;
+    top:6px;
+    right:6px;
+    border:2px solid var(--stamp-red);
+    color:var(--stamp-red);
+    font-size:10px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    padding:2px 7px;
+    transform:rotate(6deg);
+    font-weight:700;
+    opacity:.85;
+    pointer-events:none;
+  }
+
+  .right-actions{display:flex;flex-direction:column;gap:6px;align-items:flex-end;}
+
+  .day-group{
+    border:1px solid var(--line);
+    margin-bottom:10px;
+  }
+  .day-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px 14px;
+    cursor:pointer;
+    background:var(--paper-dark);
+    user-select:none;
+  }
+  .day-header .day-name{
+    font-family:Georgia,serif;
+    font-size:16px;
+    font-weight:700;
+    letter-spacing:.02em;
+  }
+  .day-header .day-meta{
+    font-size:11px;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .chevron{
+    display:inline-block;
+    transition:transform .15s ease;
+    font-size:12px;
+  }
+  .chevron.open{transform:rotate(90deg);}
+  .day-body{
+    padding:4px 14px 6px;
+  }
+  .day-body.collapsed{display:none;}
+
+  .modal-bg{
+    position:fixed;inset:0;background:rgba(43,42,40,.55);
+    display:flex;align-items:center;justify-content:center;
+    padding:16px;z-index:50;
+  }
+  .modal{
+    background:var(--paper);
+    border:1px solid var(--ink);
+    padding:20px;
+    width:100%;max-width:380px;
+  }
+  .modal h3{margin:0 0 14px;font-family:Georgia,serif;font-size:19px;}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:6px;}
+
+  .admin-row{display:flex;gap:10px;}
+  .admin-row input{flex:1;}
+
+  .toast{
+    position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+    background:var(--ink);color:var(--paper);
+    padding:10px 18px;font-size:13px;letter-spacing:.03em;
+    z-index:60;
+  }
+
+  .section-title{
+    font-size:12px;text-transform:uppercase;letter-spacing:.1em;
+    color:var(--ink-soft);margin:0 0 12px;border-bottom:1px solid var(--line);padding-bottom:8px;
+  }
+
+  .lockscreen{max-width:340px;margin:60px auto;text-align:center;}
+  .lockscreen input{text-align:center;}
+
+  .hint{font-size:11px;color:var(--ink-soft);margin-top:-6px;margin-bottom:14px;}
+
+  .empty{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:13px;
+    padding:24px 10px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+// ==========================================================================
+// НАСТРОЙКА: вставьте сюда URL вашего Google Apps Script веб-приложения
+// (см. файл apps-script-storage.gs — инструкция по установке в комментарии сверху).
+// Выглядит примерно так: https://script.google.com/macros/s/AKfycb.../exec
+// ==========================================================================
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby2LRvoCWf9uprHeeB2XRTBSsP2_wEUsTa8RpQEJ8Moc03c0sLj--n916cTkP4ZlItnFw/exec';
+
+// Хранилище на основе Google Таблицы вместо встроенного хранилища Claude.
+// Повторяет тот же интерфейс (get/set/delete), поэтому остальной код ниже не меняется.
+window.storage = {
+  async get(key){
+    const res = await fetch(`${APPS_SCRIPT_URL}?action=get&key=${encodeURIComponent(key)}`);
+    if(!res.ok) throw new Error('storage get failed');
+    const data = await res.json();
+    if(data.value === null || data.value === undefined || data.value === ''){
+      throw new Error('key not found');
+    }
+    return { key: data.key, value: data.value };
+  },
+  async set(key, value){
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // text/plain избегает CORS preflight
+      body: JSON.stringify({ action: 'set', key, value })
+    });
+    if(!res.ok) throw new Error('storage set failed');
+    const data = await res.json();
+    return { key: data.key, value: data.value };
+  },
+  async delete(key){
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'delete', key })
+    });
+    if(!res.ok) throw new Error('storage delete failed');
+    const data = await res.json();
+    return { key: data.key, deleted: true };
+  },
+  async list(prefix){
+    const res = await fetch(`${APPS_SCRIPT_URL}?action=list&prefix=${encodeURIComponent(prefix || '')}`);
+    if(!res.ok) throw new Error('storage list failed');
+    const data = await res.json();
+    return { keys: data.keys || [] };
+  }
+};
+
+const STORAGE_SLOTS = 'schedule-board:slots';
+const STORAGE_BOOKINGS = 'schedule-board:bookings-by-week';
+const STORAGE_OVERRIDES = 'schedule-board:week-overrides';
+const STORAGE_PIN = 'schedule-board:pin';
+const DEFAULT_PIN = '0000';
+const MAX_PER_SLOT = 3;
+
+let state = {
+  view: 'worker', // 'worker' | 'admin'
+  authed: false,
+  pin: null,
+  workerName: '',
+  slots: [],              // template slots: {id, label}  (label starts with day short code, e.g. "Пн 09:00–10:00")
+  bookings: {},           // { weekKey: { slotId: [booking,...] } }
+  weekOverrides: {},      // { weekKey: { hidden: [slotId,...], edited: { slotId: newLabel } } }
+  weekOffset: 0,          // local only, not persisted — which week is being viewed
+  loading: true,
+  modal: null,
+  toast: null,
+  expandedDays: {},
+};
+
+const DAY_ORDER = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const OTHER_DAY = 'Другое';
+const MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+
+function dayOf(label){
+  const first = label.trim().split(' ')[0];
+  return DAY_ORDER.includes(first) ? first : OTHER_DAY;
+}
+
+function groupSlotsByDay(slots){
+  const groups = {};
+  slots.forEach(s => {
+    const d = dayOf(s.label);
+    if(!groups[d]) groups[d] = [];
+    groups[d].push(s);
+  });
+  const orderedKeys = [...DAY_ORDER.filter(d => groups[d]), ...(groups[OTHER_DAY] ? [OTHER_DAY] : [])];
+  return orderedKeys.map(k => ({ day: k, slots: groups[k] }));
+}
+
+function toggleDay(day){
+  state.expandedDays[day] = !state.expandedDays[day];
+  render();
+}
+
+function uid(){ return 'id' + Math.random().toString(36).slice(2,10); }
+
+// ---------- Week helpers ----------
+function getMonday(date){
+  const d = new Date(date);
+  const day = d.getDay();
+  const diff = (day === 0 ? -6 : 1 - day);
+  d.setDate(d.getDate() + diff);
+  d.setHours(0,0,0,0);
+  return d;
+}
+function mondayForOffset(offset){
+  const m = getMonday(new Date());
+  m.setDate(m.getDate() + offset*7);
+  return m;
+}
+function weekKeyFor(offset){
+  const m = mondayForOffset(offset);
+  const y = m.getFullYear(), mo = (m.getMonth()+1).toString().padStart(2,'0'), da = m.getDate().toString().padStart(2,'0');
+  return `${y}-${mo}-${da}`;
+}
+function currentWeekKey(){ return weekKeyFor(state.weekOffset); }
+function weekRangeLabel(offset){
+  const start = mondayForOffset(offset);
+  const end = new Date(start);
+  end.setDate(end.getDate()+6);
+  if(start.getMonth() === end.getMonth()){
+    return `${start.getDate()}–${end.getDate()} ${MONTHS_GEN[start.getMonth()]}`;
+  }
+  return `${start.getDate()} ${MONTHS_GEN[start.getMonth()]} – ${end.getDate()} ${MONTHS_GEN[end.getMonth()]}`;
+}
+function weekOffsetTag(offset){
+  if(offset === 0) return 'Текущая неделя';
+  if(offset === 1) return 'Следующая неделя';
+  if(offset === -1) return 'Прошлая неделя';
+  return offset > 0 ? `Через ${offset} нед.` : `${Math.abs(offset)} нед. назад`;
+}
+
+function getWeekBookings(weekKey, slotId){
+  return ((state.bookings[weekKey] || {})[slotId]) || [];
+}
+function getOverridesFor(weekKey){
+  return state.weekOverrides[weekKey] || { hidden: [], edited: {} };
+}
+function isHiddenThisWeek(weekKey, slotId){
+  return getOverridesFor(weekKey).hidden.includes(slotId);
+}
+function effectiveLabel(weekKey, slot){
+  const ov = getOverridesFor(weekKey);
+  return (ov.edited && ov.edited[slot.id]) ? ov.edited[slot.id] : slot.label;
+}
+function isEditedThisWeek(weekKey, slotId){
+  const ov = getOverridesFor(weekKey);
+  return !!(ov.edited && ov.edited[slotId]);
+}
+
+async function loadAll(){
+  state.loading = true; render();
+  try{
+    let slotsRes = null, bookingsRes = null, pinRes = null, overridesRes = null;
+    try { slotsRes = await window.storage.get(STORAGE_SLOTS, true); } catch(e){}
+    try { bookingsRes = await window.storage.get(STORAGE_BOOKINGS, true); } catch(e){}
+    try { overridesRes = await window.storage.get(STORAGE_OVERRIDES, true); } catch(e){}
+    try { pinRes = await window.storage.get(STORAGE_PIN, true); } catch(e){}
+
+    state.slots = slotsRes ? JSON.parse(slotsRes.value) : [];
+    state.weekOverrides = overridesRes ? JSON.parse(overridesRes.value) : {};
+    state.pin = pinRes ? pinRes.value : DEFAULT_PIN;
+    if(!pinRes){
+      try { await window.storage.set(STORAGE_PIN, DEFAULT_PIN, true); } catch(e){}
+    }
+
+    let parsedBookings = bookingsRes ? JSON.parse(bookingsRes.value) : {};
+    // migrate legacy flat format { slotId: [bookings] } into current week
+    const values = Object.values(parsedBookings);
+    const looksLegacy = values.length > 0 && Array.isArray(values[0]);
+    if(looksLegacy){
+      parsedBookings = { [currentWeekKey()]: parsedBookings };
+      state.bookings = parsedBookings;
+      await saveBookings();
+    } else {
+      state.bookings = parsedBookings;
+    }
+  }catch(e){
+    console.error('load error', e);
+  }
+  state.loading = false;
+  render();
+}
+
+async function saveSlots(){
+  try{ await window.storage.set(STORAGE_SLOTS, JSON.stringify(state.slots), true); }
+  catch(e){ showToast('Ошибка сохранения. Попробуйте ещё раз.'); }
+}
+async function saveBookings(){
+  try{ await window.storage.set(STORAGE_BOOKINGS, JSON.stringify(state.bookings), true); }
+  catch(e){ showToast('Ошибка сохранения. Попробуйте ещё раз.'); }
+}
+async function saveOverrides(){
+  try{ await window.storage.set(STORAGE_OVERRIDES, JSON.stringify(state.weekOverrides), true); }
+  catch(e){ showToast('Ошибка сохранения. Попробуйте ещё раз.'); }
+}
+async function savePin(){
+  try{ await window.storage.set(STORAGE_PIN, state.pin, true); }
+  catch(e){ showToast('Ошибка сохранения PIN.'); }
+}
+
+function showToast(msg){
+  state.toast = msg;
+  render();
+  setTimeout(()=>{ state.toast = null; render(); }, 2400);
+}
+
+function setView(v){
+  state.view = v;
+  if(v === 'admin' && !state.authed) state.modal = null;
+  render();
+}
+
+function tryAuth(pinValue){
+  if(pinValue === state.pin){
+    state.authed = true;
+    showToast('Доступ разрешён');
+  } else {
+    showToast('Неверный PIN');
+  }
+  render();
+}
+
+function changeWeek(delta){
+  state.weekOffset += delta;
+  render();
+}
+function resetWeek(){
+  state.weekOffset = 0;
+  render();
+}
+
+async function addSlot(label){
+  if(!label.trim()) return;
+  state.slots.push({id: uid(), label: label.trim()});
+  render();
+  await saveSlots();
+}
+
+function pad(n){ return n.toString().padStart(2,'0'); }
+
+async function generateSlots(day, from, to){
+  if(!from || !to){ showToast('Укажите время начала и конца'); return; }
+  const [fh, fm] = from.split(':').map(Number);
+  const [th, tm] = to.split(':').map(Number);
+  const startMin = fh*60+fm;
+  const endMin = th*60+tm;
+  if(endMin <= startMin){ showToast('Время «до» должно быть позже «с»'); return; }
+
+  const existingLabels = new Set(state.slots.map(s => s.label));
+  const created = [];
+  for(let m = startMin; m + 60 <= endMin; m += 60){
+    const sh = Math.floor(m/60), sm = m%60;
+    const eh = Math.floor((m+60)/60), em = (m+60)%60;
+    const label = `${day} ${pad(sh)}:${pad(sm)}–${pad(eh)}:${pad(em)}`;
+    if(!existingLabels.has(label)){
+      state.slots.push({id: uid(), label});
+      existingLabels.add(label);
+      created.push(label);
+    }
+  }
+  render();
+  if(created.length){
+    await saveSlots();
+    showToast(`Добавлено слотов: ${created.length}. Они повторяются каждую неделю.`);
+  } else {
+    showToast('Такие слоты уже есть');
+  }
+}
+
+async function deleteSlot(slotId){
+  state.slots = state.slots.filter(s => s.id !== slotId);
+  // clean up bookings & overrides for this slot across all weeks
+  let bookingsChanged = false, overridesChanged = false;
+  Object.keys(state.bookings).forEach(wk => {
+    if(state.bookings[wk] && state.bookings[wk][slotId]){
+      delete state.bookings[wk][slotId];
+      bookingsChanged = true;
+    }
+  });
+  Object.keys(state.weekOverrides).forEach(wk => {
+    const ov = state.weekOverrides[wk];
+    if(!ov) return;
+    if(ov.hidden && ov.hidden.includes(slotId)){
+      ov.hidden = ov.hidden.filter(id => id !== slotId);
+      overridesChanged = true;
+    }
+    if(ov.edited && ov.edited[slotId]){
+      delete ov.edited[slotId];
+      overridesChanged = true;
+    }
+  });
+  render();
+  await saveSlots();
+  if(bookingsChanged) await saveBookings();
+  if(overridesChanged) await saveOverrides();
+  showToast('Слот удалён навсегда (для всех недель)');
+}
+
+async function hideSlotForWeek(weekKey, slotId){
+  if(!state.weekOverrides[weekKey]) state.weekOverrides[weekKey] = { hidden: [], edited: {} };
+  if(!state.weekOverrides[weekKey].hidden.includes(slotId)){
+    state.weekOverrides[weekKey].hidden.push(slotId);
+  }
+  render();
+  await saveOverrides();
+  showToast('Слот скрыт на этой неделе');
+}
+
+async function restoreSlotForWeek(weekKey, slotId){
+  if(state.weekOverrides[weekKey]){
+    state.weekOverrides[weekKey].hidden = (state.weekOverrides[weekKey].hidden || []).filter(id => id !== slotId);
+  }
+  render();
+  await saveOverrides();
+  showToast('Слот снова активен на этой неделе');
+}
+
+async function editSlotForWeek(weekKey, slotId, newLabel){
+  if(!newLabel.trim()) return;
+  if(!state.weekOverrides[weekKey]) state.weekOverrides[weekKey] = { hidden: [], edited: {} };
+  if(!state.weekOverrides[weekKey].edited) state.weekOverrides[weekKey].edited = {};
+  state.weekOverrides[weekKey].edited[slotId] = newLabel.trim();
+  state.modal = null;
+  render();
+  await saveOverrides();
+  showToast('Слот изменён на этой неделе');
+}
+
+async function resetSlotEditForWeek(weekKey, slotId){
+  if(state.weekOverrides[weekKey] && state.weekOverrides[weekKey].edited){
+    delete state.weekOverrides[weekKey].edited[slotId];
+  }
+  state.modal = null;
+  render();
+  await saveOverrides();
+  showToast('Изменение отменено, вернули обычное время');
+}
+
+async function changePin(newPin){
+  if(!newPin.trim()) return;
+  state.pin = newPin.trim();
+  await savePin();
+  showToast('PIN обновлён');
+  render();
+}
+
+async function submitBooking(slotId, data){
+  const wk = currentWeekKey();
+  if(!state.bookings[wk]) state.bookings[wk] = {};
+  if(!state.bookings[wk][slotId]) state.bookings[wk][slotId] = [];
+  if(state.bookings[wk][slotId].length >= MAX_PER_SLOT){
+    showToast('На этот слот уже максимум записей');
+    return;
+  }
+  state.bookings[wk][slotId].push({
+    id: uid(),
+    client: data.client.trim(),
+    phone: data.phone.trim(),
+    comment: data.comment.trim(),
+    worker: state.workerName.trim(),
+    ts: Date.now(),
+    attended: false
+  });
+  state.modal = null;
+  render();
+  await saveBookings();
+  showToast('Клиент записан');
+}
+
+async function toggleAttendance(slotId, bookingId){
+  const wk = currentWeekKey();
+  const list = (state.bookings[wk] || {})[slotId];
+  if(!list) return;
+  const booking = list.find(b => b.id === bookingId);
+  if(!booking) return;
+  booking.attended = !booking.attended;
+  render();
+  await saveBookings();
+  showToast(booking.attended ? 'Отмечено: пришёл' : 'Отметка снята');
+}
+
+async function cancelBooking(slotId, bookingId){
+  const wk = currentWeekKey();
+  if(!state.bookings[wk] || !state.bookings[wk][slotId]) return;
+  state.bookings[wk][slotId] = state.bookings[wk][slotId].filter(b => b.id !== bookingId);
+  if(state.bookings[wk][slotId].length === 0) delete state.bookings[wk][slotId];
+  state.modal = null;
+  render();
+  await saveBookings();
+  showToast('Запись отменена');
+}
+
+function openModal(m){ state.modal = m; render(); }
+function closeModal(){ state.modal = null; render(); }
+
+function esc(s){
+  const d = document.createElement('div');
+  d.innerText = s == null ? '' : s;
+  return d.innerHTML;
+}
+
+function render(){
+  const app = document.getElementById('app');
+  let html = '';
+
+  html += `
+    <header>
+      <div class="eyebrow">Журнал записи</div>
+      <h1>Мой рабочий график</h1>
+      <div class="sub">${state.view==='admin' ? 'Режим владельца — настройка слотов' : 'Записывайте клиентов на свободное время'}</div>
+    </header>
+  `;
+
+  html += `
+    <div class="tabs">
+      <button class="tab ${state.view==='worker'?'active':''}" onclick="setView('worker')">Для работников</button>
+      <button class="tab ${state.view==='admin'?'active':''}" onclick="setView('admin')">Владелец</button>
+    </div>
+  `;
+
+  if(state.toast){
+    html += `<div class="toast">${esc(state.toast)}</div>`;
+  }
+
+  if(APPS_SCRIPT_URL.indexOf('ВСТАВЬТЕ_СЮДА') === 0){
+    html += `
+      <div class="card" style="border-color:var(--stamp-red);">
+        <div class="section-title" style="color:var(--stamp-red-dark);">Хранилище не настроено</div>
+        <div style="font-size:13px;line-height:1.5;">
+          Откройте файл сайта и в начале &lt;script&gt; замените значение <b>APPS_SCRIPT_URL</b>
+          на адрес вашего Google Apps Script веб-приложения. Инструкция — в файле
+          <b>apps-script-storage.gs</b>, в комментарии сверху.
+        </div>
+      </div>
+    `;
+    app.innerHTML = html;
+    return;
+  }
+
+  if(state.loading){
+    html += `<div class="empty">Загрузка…</div>`;
+    app.innerHTML = html;
+    return;
+  }
+
+  if(state.view === 'admin' && !state.authed){
+    html += `
+      <div class="lockscreen card">
+        <div class="section-title">Вход для владельца</div>
+        <label for="pinInput">PIN</label>
+        <input id="pinInput" type="password" placeholder="Введите PIN" onkeydown="if(event.key==='Enter'){tryAuth(document.getElementById('pinInput').value)}">
+        <div class="hint">PIN по умолчанию: ${DEFAULT_PIN}. Смените его после входа во вкладке владельца.</div>
+        <button class="btn" onclick="tryAuth(document.getElementById('pinInput').value)">Войти</button>
+      </div>
+    `;
+    app.innerHTML = html;
+    return;
+  }
+
+  const weekNav = `
+    <div class="week-nav">
+      <button class="arrow" onclick="changeWeek(-1)">‹</button>
+      <div class="week-label">
+        ${weekRangeLabel(state.weekOffset)}
+        <span class="week-sub">${weekOffsetTag(state.weekOffset)}${state.weekOffset !== 0 ? ' · <span class="week-today-btn" onclick="resetWeek()">к текущей</span>' : ''}</span>
+      </div>
+      <button class="arrow" onclick="changeWeek(1)">›</button>
+    </div>
+  `;
+
+  if(state.view === 'admin' && state.authed){
+    html += `
+      <div class="card">
+        <div class="section-title">Задать рабочее время</div>
+        <label for="genDay">День недели</label>
+        <select id="genDay">
+          <option value="Пн">Понедельник</option>
+          <option value="Вт">Вторник</option>
+          <option value="Ср">Среда</option>
+          <option value="Чт">Четверг</option>
+          <option value="Пт">Пятница</option>
+          <option value="Сб">Суббота</option>
+          <option value="Вс">Воскресенье</option>
+        </select>
+        <div class="admin-row">
+          <div>
+            <label for="genFrom">С</label>
+            <input id="genFrom" type="time" value="09:00">
+          </div>
+          <div>
+            <label for="genTo">До</label>
+            <input id="genTo" type="time" value="18:00">
+          </div>
+        </div>
+        <button class="btn" onclick="generateSlots(document.getElementById('genDay').value, document.getElementById('genFrom').value, document.getElementById('genTo').value)">Разбить на часовые слоты</button>
+        <div class="hint">Слоты автоматически повторяются на все недели вперёд и назад. Для конкретной недели их можно скрыть или изменить время ниже.</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Добавить слот вручную</div>
+        <label for="newSlot">Название слота</label>
+        <input id="newSlot" type="text" placeholder="Напр.: Пн 10:00–11:00" onkeydown="if(event.key==='Enter'){addSlot(document.getElementById('newSlot').value); document.getElementById('newSlot').value='';}">
+        <button class="btn outline" onclick="addSlot(document.getElementById('newSlot').value); document.getElementById('newSlot').value='';">Добавить слот</button>
+      </div>
+
+      ${weekNav}
+
+      <div class="card">
+        <div class="section-title">Слоты на эту неделю (${state.slots.length})</div>
+        ${renderAdminSlotList()}
+      </div>
+
+      <div class="card">
+        <div class="section-title">Сменить PIN владельца</div>
+        <label for="pinChange">Новый PIN</label>
+        <input id="pinChange" type="text" placeholder="Новый PIN">
+        <button class="btn outline" onclick="changePin(document.getElementById('pinChange').value); document.getElementById('pinChange').value='';">Сохранить PIN</button>
+      </div>
+
+      <div class="hint" style="text-align:center;">Ссылку на эту страницу отправляйте работникам — во вкладке «Для работников» им доступна только запись клиентов, без права менять слоты.</div>
+    `;
+  }
+
+  if(state.view === 'worker'){
+    html += `
+      <div class="worker-name-bar card">
+        <div>
+          <label for="workerNameInput">Ваше имя (работник)</label>
+          <input id="workerNameInput" type="text" placeholder="Введите ваше имя" value="${esc(state.workerName)}" oninput="state.workerName=this.value">
+        </div>
+      </div>
+      ${weekNav}
+      <div class="card">
+        <div class="section-title">Слоты (${state.slots.length})</div>
+        ${renderWorkerSlotList()}
+      </div>
+    `;
+  }
+
+  if(state.modal){
+    html += renderModal();
+  }
+
+  app.innerHTML = html;
+
+  const nameInput = document.getElementById('workerNameInput');
+  if(nameInput){
+    nameInput.addEventListener('input', (e)=>{ state.workerName = e.target.value; });
+  }
+}
+
+function renderAdminSlotList(){
+  if(state.slots.length === 0){
+    return `<div class="empty">Слотов пока нет — добавьте первый выше.</div>`;
+  }
+  const wk = currentWeekKey();
+  const groups = groupSlotsByDay(state.slots);
+  return groups.map(g => {
+    const isOpen = !!state.expandedDays[g.day];
+    const rows = g.slots.map(s => {
+      const hidden = isHiddenThisWeek(wk, s.id);
+      const label = effectiveLabel(wk, s);
+      const edited = isEditedThisWeek(wk, s.id);
+      const bookings = getWeekBookings(wk, s.id);
+      const count = bookings.length;
+
+      if(hidden){
+        return `
+          <div class="slot hidden-slot">
+            <div>
+              <div class="label">${esc(s.label)}</div>
+              <div class="status-muted">Скрыт на этой неделе</div>
+            </div>
+            <div class="right-actions">
+              <button class="btn outline small" onclick="restoreSlotForWeek('${wk}','${s.id}')">Восстановить</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const attendedCount = bookings.filter(b => b.attended).length;
+
+      return `
+        <div class="slot">
+          <div>
+            <div class="label">${esc(label)}${edited ? '<span class="edited-mark">изменено на этой неделе</span>' : ''}</div>
+            ${count > 0
+              ? bookings.map(b => `
+                  <div class="meta" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <span>${esc(b.client)} · ${esc(b.phone)}${b.comment ? ' · ' + esc(b.comment) : ''} <br>записал: ${esc(b.worker || '—')}</span>
+                    <button class="attend-btn ${b.attended ? 'attended' : ''}" onclick="toggleAttendance('${s.id}','${b.id}')">${b.attended ? '✓ Пришёл' : 'Отметить приход'}</button>
+                  </div>
+                `).join('<div style="height:6px"></div>')
+              : `<div class="status-open">Свободно</div>`
+            }
+          </div>
+          <div class="right-actions">
+            <span class="${count >= MAX_PER_SLOT ? 'status-booked' : (count > 0 ? 'status-open' : '')}">${count}/${MAX_PER_SLOT}</span>
+            ${count > 0 ? `<span class="attend-tag">пришло ${attendedCount}/${count}</span>` : ''}
+            <button class="btn outline small" onclick="openEditModal('${wk}','${s.id}')">Изменить</button>
+            <button class="btn outline small" onclick="hideSlotForWeek('${wk}','${s.id}')">Скрыть на неделе</button>
+            <button class="btn danger small" onclick="if(confirm('Удалить этот слот навсегда, со всех недель${count > 0 ? ' и всеми записями' : ''}?')) deleteSlot('${s.id}')">Удалить навсегда</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="day-group">
+        <div class="day-header" onclick="toggleDay('${g.day}')">
+          <span class="day-name">${esc(dayFullName(g.day))}</span>
+          <span class="day-meta">
+            слотов ${g.slots.length}
+            <span class="chevron ${isOpen?'open':''}">▶</span>
+          </span>
+        </div>
+        <div class="day-body ${isOpen?'':'collapsed'}">${rows}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderWorkerSlotList(){
+  if(state.slots.length === 0){
+    return `<div class="empty">Владелец ещё не добавил слоты.</div>`;
+  }
+  const wk = currentWeekKey();
+  const groups = groupSlotsByDay(state.slots)
+    .map(g => ({ day: g.day, slots: g.slots.filter(s => !isHiddenThisWeek(wk, s.id)) }))
+    .filter(g => g.slots.length > 0);
+
+  if(groups.length === 0){
+    return `<div class="empty">На этой неделе рабочих слотов нет.</div>`;
+  }
+
+  return groups.map(g => {
+    const isOpen = !!state.expandedDays[g.day];
+    const openCount = g.slots.filter(s => getWeekBookings(wk, s.id).length < MAX_PER_SLOT).length;
+    const allDayBookings = g.slots.flatMap(s => getWeekBookings(wk, s.id));
+    const dayAttended = allDayBookings.filter(b => b.attended).length;
+    const rows = g.slots.map(s => {
+      const label = effectiveLabel(wk, s);
+      const bookings = getWeekBookings(wk, s.id);
+      const count = bookings.length;
+      const isFull = count >= MAX_PER_SLOT;
+      const myName = state.workerName.trim().toLowerCase();
+
+      const bookingsHtml = bookings.map(b => {
+        const isMine = myName && b.worker && b.worker.trim().toLowerCase() === myName;
+        return `
+          <div class="meta" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span>${esc(b.client)} · ${esc(b.phone)}${b.comment ? ' · ' + esc(b.comment) : ''}<br>записал: ${esc(b.worker || '—')}</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button class="attend-btn ${b.attended ? 'attended' : ''}" onclick="toggleAttendance('${s.id}','${b.id}')">${b.attended ? '✓ Пришёл' : 'Отметить приход'}</button>
+              ${isMine ? `<button class="btn outline small" onclick="cancelBooking('${s.id}','${b.id}')">Отменить</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('<div style="height:8px"></div>');
+
+      return `
+        <div class="slot">
+          ${isFull ? `<div class="stamp">Занято</div>` : ''}
+          <div style="width:100%;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div class="label">${esc(label)}</div>
+              <span class="${isFull ? 'status-booked' : 'status-open'}">${count}/${MAX_PER_SLOT}</span>
+            </div>
+            ${count > 0 ? bookingsHtml : `<div class="status-open">Свободно</div>`}
+          </div>
+          <div class="right-actions">
+            ${!isFull ? `<button class="btn small" onclick="openBookModal('${s.id}')">Записать</button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="day-group">
+        <div class="day-header" onclick="toggleDay('${g.day}')">
+          <span class="day-name">${esc(dayFullName(g.day))}</span>
+          <span class="day-meta">
+            свободно ${openCount}/${g.slots.length}
+            ${allDayBookings.length > 0 ? `· пришло ${dayAttended}/${allDayBookings.length}` : ''}
+            <span class="chevron ${isOpen?'open':''}">▶</span>
+          </span>
+        </div>
+        <div class="day-body ${isOpen?'':'collapsed'}">${rows}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function dayFullName(short){
+  const map = {'Пн':'Понедельник','Вт':'Вторник','Ср':'Среда','Чт':'Четверг','Пт':'Пятница','Сб':'Суббота','Вс':'Воскресенье','Другое':'Другое'};
+  return map[short] || short;
+}
+
+function openBookModal(slotId){
+  if(!state.workerName.trim()){
+    showToast('Сначала введите ваше имя вверху страницы');
+    return;
+  }
+  const wk = currentWeekKey();
+  const bookings = getWeekBookings(wk, slotId);
+  if(bookings.length >= MAX_PER_SLOT){
+    showToast('На этот слот уже максимум записей');
+    return;
+  }
+  openModal({type:'book', slotId});
+}
+
+function openEditModal(weekKey, slotId){
+  openModal({type:'editSlot', weekKey, slotId});
+}
+
+function renderModal(){
+  if(state.modal.type === 'book'){
+    const wk = currentWeekKey();
+    const slot = state.slots.find(s => s.id === state.modal.slotId);
+    if(!slot) return '';
+    const label = effectiveLabel(wk, slot);
+    return `
+      <div class="modal-bg" onclick="if(event.target===this) closeModal()">
+        <div class="modal">
+          <h3>Запись на «${esc(label)}»</h3>
+          <label for="bClient">Имя клиента</label>
+          <input id="bClient" type="text" placeholder="Имя клиента">
+          <label for="bPhone">Телефон</label>
+          <input id="bPhone" type="tel" placeholder="+7 ...">
+          <label for="bComment">Комментарий</label>
+          <textarea id="bComment" placeholder="Необязательно"></textarea>
+          <div class="modal-actions">
+            <button class="btn outline" onclick="closeModal()">Отмена</button>
+            <button class="btn" onclick="
+              const client=document.getElementById('bClient').value;
+              const phone=document.getElementById('bPhone').value;
+              const comment=document.getElementById('bComment').value;
+              if(!client.trim() || !phone.trim()){ showToast('Укажите имя и телефон клиента'); return; }
+              submitBooking('${slot.id}', {client, phone, comment});
+            ">Подтвердить запись</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if(state.modal.type === 'editSlot'){
+    const { weekKey, slotId } = state.modal;
+    const slot = state.slots.find(s => s.id === slotId);
+    if(!slot) return '';
+    const currentLabel = effectiveLabel(weekKey, slot);
+    const edited = isEditedThisWeek(weekKey, slotId);
+    return `
+      <div class="modal-bg" onclick="if(event.target===this) closeModal()">
+        <div class="modal">
+          <h3>Изменить слот на этой неделе</h3>
+          <label for="eLabel">Название / время слота</label>
+          <input id="eLabel" type="text" value="${esc(currentLabel)}">
+          <div class="hint">Изменение действует только для недели ${esc(weekRangeLabel(state.weekOffset))}. На другие недели слот останется прежним: «${esc(slot.label)}».</div>
+          <div class="modal-actions">
+            <button class="btn outline" onclick="closeModal()">Отмена</button>
+            ${edited ? `<button class="btn outline" onclick="resetSlotEditForWeek('${weekKey}','${slotId}')">Сбросить</button>` : ''}
+            <button class="btn" onclick="editSlotForWeek('${weekKey}','${slotId}', document.getElementById('eLabel').value)">Сохранить</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  return '';
+}
+
+loadAll();
+</script>
+</body>
+</html>
