@@ -333,51 +333,40 @@
 // (см. файл apps-script-storage.gs — инструкция по установке в комментарии сверху).
 // Выглядит примерно так: https://script.google.com/macros/s/AKfycb.../exec
 // ==========================================================================
-const APPS_SCRIPT_URL = 'https://script.google.com/macros/library/d/12OqQtlXiGh3ifDd0PtxukGjhIBQFBpjgSLQB6Mr1h_B3WbXSEnUjYP-1/2';
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/library/d/12OqQtlXiGh3ifDd0PtxukGjhIBQFBpjgSLQB6Mr1h_B3WbXSEnUjYP-1/3';
 
 // Хранилище на основе Google Таблицы вместо встроенного хранилища Claude.
 // Повторяет тот же интерфейс (get/set/delete), поэтому остальной код ниже не меняется.
 window.storage = {
-  async get(key) {
+  async get(key){
     const res = await fetch(`${APPS_SCRIPT_URL}?action=get&key=${encodeURIComponent(key)}`);
-    if (!res.ok) throw new Error('storage get failed');
+    if(!res.ok) throw new Error('storage get failed');
     const data = await res.json();
-    if (data.error) throw new Error(data.error);
-    if (data.value === null || data.value === undefined || data.value === '') {
+    if(data.value === null || data.value === undefined || data.value === ''){
       throw new Error('key not found');
     }
     return { key: data.key, value: data.value };
   },
-  async set(key, value) {
-    const res = await fetch(APPS_SCRIPT_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'set', key: key, value: String(value) })
-    });
-    if (!res.ok) throw new Error('storage set failed');
+  async set(key, value){
+    const res = await fetch(`${APPS_SCRIPT_URL}?action=set&key=${encodeURIComponent(key)}&value=${encodeURIComponent(value)}`);
+    if(!res.ok) throw new Error('storage set failed');
     const data = await res.json();
-    if (data.error) throw new Error(data.error);
     return { key: data.key, value: data.value };
   },
-  async delete(key) {
-    const res = await fetch(APPS_SCRIPT_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'delete', key: key })
-    });
-    if (!res.ok) throw new Error('storage delete failed');
+  async delete(key){
+    const res = await fetch(`${APPS_SCRIPT_URL}?action=delete&key=${encodeURIComponent(key)}`);
+    if(!res.ok) throw new Error('storage delete failed');
     const data = await res.json();
-    if (data.error) throw new Error(data.error);
     return { key: data.key, deleted: true };
   },
-  async list(prefix) {
+  async list(prefix){
     const res = await fetch(`${APPS_SCRIPT_URL}?action=list&prefix=${encodeURIComponent(prefix || '')}`);
-    if (!res.ok) throw new Error('storage list failed');
+    if(!res.ok) throw new Error('storage list failed');
     const data = await res.json();
-    if (data.error) throw new Error(data.error);
     return { keys: data.keys || [] };
   }
 };
+
 
 
 const STORAGE_SLOTS = 'schedule-board:slots';
